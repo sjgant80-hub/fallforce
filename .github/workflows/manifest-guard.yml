@@ -1,0 +1,15 @@
+name: manifest-guard
+# A published project manifest keeps to its plain public fields (an allowlist, no dependencies).
+# scripts/manifest-guard.mjs is the check; scripts/manifest-guard.test.mjs proves it still fails on bad input.
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: the guard still fails on bad input
+        run: node --test scripts/manifest-guard.test.mjs
+      - name: published manifests carry plain public fields only
+        run: node scripts/manifest-guard.mjs
